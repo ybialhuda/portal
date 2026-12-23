@@ -1389,9 +1389,15 @@
           <!-- Pane 3: Telegram & Backup -->
           <div id="pane-telegram" class="settings-pane hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
-              <div>
-                <h3 class="text-base font-bold text-slate-900">Notifikasi Bot Telegram</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Kirim notifikasi otomatis setiap ada laporan masuk atau laporan Ketua Yayasan.</p>
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Notifikasi Bot Telegram</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Kirim notifikasi otomatis setiap ada laporan masuk atau laporan Ketua Yayasan.</p>
+                </div>
+                <span id="telegramStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Belum Dikonfigurasi</span>
+                </span>
               </div>
               <div class="space-y-3">
                 <div>
@@ -1403,11 +1409,13 @@
                 </div>
                 <div>
                   <label for="cfgChatId" class="field-label">Telegram Chat ID</label>
-                  <input id="cfgChatId" type="text" autocomplete="off" placeholder="123456789 atau -100..." class="field-input font-mono" />
+                  <input id="cfgChatId" type="text" autocomplete="off" placeholder="Contoh: 1499968068 atau -100..." class="field-input font-mono" />
                 </div>
+                <p class="text-[11px] text-slate-400">Token disimpan aman hanya di browser ini (tidak ditanam di kode publik GitHub &amp; otomatis disamarkan saat ekspor Backup JSON).</p>
                 <div class="flex flex-wrap gap-2 pt-1">
-                  <button id="btnSaveTelegram" type="button" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Simpan Pengaturan</button>
-                  <button id="btnTestTelegram" type="button" class="border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold px-4 py-2 rounded-xl transition">Tes Kirim Pesan</button>
+                  <button id="btnSaveTelegram" type="button" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Simpan &amp; Verifikasi</button>
+                  <button id="btnCheckTelegramBot" type="button" class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition">Cek Status Bot</button>
+                  <button id="btnTestTelegram" type="button" class="border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold px-4 py-2 rounded-xl transition">Tes Kirim Pesan</button>
                 </div>
               </div>
             </div>
@@ -2274,7 +2282,15 @@
           if (!db.dailyKbmReports || !db.dailyKbmReports.length) db.dailyKbmReports = JSON.parse(JSON.stringify(INITIAL_DB.dailyKbmReports));
           const OLD_PPTQ = 'PPTQ Al Huda (Induk SMA Nurul Falah Cisolok)';
           const NEW_PPTQ = 'PPTQ Al Huda (SMA Al Qur\'an)';
-          (db.unitReports || []).forEach((r) => { if (r.unit_name === OLD_PPTQ) r.unit_name = NEW_PPTQ; });
+          (db.unitReports || []).forEach((r) => {
+            if (r.unit_name === OLD_PPTQ) r.unit_name = NEW_PPTQ;
+            const norm = normalizeMonthLabel(r.bulan);
+            if (norm) r.bulan = norm;
+          });
+          (db.opsControls || []).forEach((r) => {
+            const norm = normalizeMonthLabel(r.bulan);
+            if (norm) r.bulan = norm;
+          });
           (db.dailyKbmReports || []).forEach((r) => { if (r.unit_name === OLD_PPTQ) r.unit_name = NEW_PPTQ; });
           if (!db.bukuKas) db.bukuKas = JSON.parse(JSON.stringify(INITIAL_DB.bukuKas));
           if (!db.antreanValidasi || !db.antreanValidasi.length) db.antreanValidasi = JSON.parse(JSON.stringify(INITIAL_DB.antreanValidasi));
@@ -2775,37 +2791,153 @@
       }
     }
 
-    function ensureMonthOption(bulanStr) {
-      if (!bulanStr) return;
+    const ID_MONTHS = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const ID_MONTHS_SHORT = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+    ];
+    const MONTH_NAME_MAP = {
+      januari: 0, jan: 0, january: 0,
+      februari: 1, feb: 1, february: 1,
+      maret: 2, mar: 2, march: 2,
+      april: 3, apr: 3,
+      mei: 4, may: 4,
+      juni: 5, jun: 5, june: 5,
+      juli: 6, jul: 6, july: 6,
+      agustus: 7, agt: 7, aug: 7, august: 7,
+      september: 8, sep: 8, sept: 8,
+      oktober: 9, okt: 9, oct: 9, october: 9,
+      november: 10, nopember: 10, nov: 10, nop: 10,
+      desember: 11, des: 11, dec: 11, december: 11
+    };
+
+    function getCurrentMonthLabel() {
+      const now = new Date();
+      return `${ID_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function parseMonthToYearMonth(raw) {
+      if (raw == null) return null;
+      const s = String(raw).trim();
+      if (!s) return null;
+
+      // 1. Format "Desember 2026" / "Des 2026" / "December 2026"
+      const mName = s.match(/^([a-zA-Z]+)\s+(\d{4})$/);
+      if (mName) {
+        const idx = MONTH_NAME_MAP[mName[1].toLowerCase()];
+        const yr = Number(mName[2]);
+        if (idx !== undefined && yr >= 2000 && yr <= 2100) return { year: yr, monthIndex: idx };
+      }
+
+      // 2. Format ISO "2026-12" atau "2026-12-01..."
+      const mIso = s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2}|T|$)/);
+      if (mIso) {
+        const yr = Number(mIso[1]);
+        const idx = Number(mIso[2]) - 1;
+        if (idx >= 0 && idx <= 11 && yr >= 2000 && yr <= 2100) return { year: yr, monthIndex: idx };
+      }
+
+      // 3. Format JS Date string dari Google Sheets / Apps Script (mis. "Tue Dec 01 2026 00:00:00 GMT+0700...") — bebas pergeseran zona waktu!
+      const mJsDate = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([a-zA-Z]{3,9})\s+\d{1,2}\s+(\d{4})\b/i);
+      if (mJsDate) {
+        const idx = MONTH_NAME_MAP[mJsDate[1].toLowerCase()];
+        const yr = Number(mJsDate[2]);
+        if (idx !== undefined && yr >= 2000 && yr <= 2100) return { year: yr, monthIndex: idx };
+      }
+
+      // 4. Fallback parser tanggal umum
+      const parsedDate = new Date(s);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        const yr = parsedDate.getFullYear();
+        const idx = parsedDate.getMonth();
+        if (yr >= 2000 && yr <= 2100) return { year: yr, monthIndex: idx };
+      }
+
+      return null;
+    }
+
+    function normalizeMonthLabel(raw) {
+      const ym = parseMonthToYearMonth(raw);
+      if (!ym) return '';
+      return `${ID_MONTHS[ym.monthIndex]} ${ym.year}`;
+    }
+
+    function initDynamicMonthSelectors(selectedLabel) {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonthIdx = now.getMonth();
+      const currentLabel = `${ID_MONTHS[curMonthIdx]} ${curYear}`;
+      const targetSelected = normalizeMonthLabel(selectedLabel) || currentLabel;
+
+      const monthMap = new Map();
+      const addYM = (year, monthIndex) => {
+        const key = year * 12 + monthIndex;
+        if (!monthMap.has(key)) {
+          monthMap.set(key, {
+            key,
+            year,
+            monthIndex,
+            label: `${ID_MONTHS[monthIndex]} ${year}`,
+            shortLabel: `${ID_MONTHS_SHORT[monthIndex]} ${year}`
+          });
+        }
+      };
+
+      // Rentang dinamis: 12 bulan ke belakang s/d 12 bulan ke depan dari bulan berjalan
+      for (let offset = -12; offset <= 12; offset++) {
+        const d = new Date(curYear, curMonthIdx + offset, 1);
+        addYM(d.getFullYear(), d.getMonth());
+      }
+
+      // Sertakan juga bulan dari data tersimpan/cloud agar arsip lama selalu bisa dipilih
+      const extraRaw = [
+        targetSelected,
+        ...(db.unitReports || []).map((r) => r.bulan),
+        ...(db.opsControls || []).map((r) => r.bulan)
+      ];
+      extraRaw.forEach((raw) => {
+        const ym = parseMonthToYearMonth(raw);
+        if (ym) addYM(ym.year, ym.monthIndex);
+      });
+
+      const sorted = Array.from(monthMap.values()).sort((a, b) => a.key - b.key);
+
       ['globalMonthSelect', 'uBulan', 'oBulan'].forEach((selId) => {
         const sel = document.getElementById(selId);
         if (!sel) return;
-        const exists = Array.from(sel.options).some((opt) => opt.value === bulanStr);
-        if (!exists) {
+        sel.innerHTML = '';
+        sorted.forEach((item) => {
           const opt = document.createElement('option');
-          opt.value = bulanStr;
-          opt.textContent = selId === 'globalMonthSelect' ? bulanStr.replace(/^(\w{3})\w+\s/, '$1 ') : bulanStr;
+          opt.value = item.label;
+          const isCur = item.label === currentLabel;
+          if (selId === 'globalMonthSelect') {
+            opt.textContent = isCur ? `${item.shortLabel} (Saat Ini)` : item.shortLabel;
+          } else {
+            opt.textContent = isCur ? `${item.label} (Bulan Berjalan)` : item.label;
+          }
           sel.appendChild(opt);
-        }
+        });
+        sel.value = targetSelected;
       });
+    }
+
+    function ensureMonthOption(bulanStr) {
+      const norm = normalizeMonthLabel(bulanStr);
+      if (!norm) return '';
+      const sel = document.getElementById('globalMonthSelect');
+      const currentVal = sel ? sel.value : getCurrentMonthLabel();
+      const exists = sel && Array.from(sel.options).some((opt) => opt.value === norm);
+      if (!exists) initDynamicMonthSelectors(currentVal);
+      return norm;
     }
 
     function syncMonthSelectionAfterCloud() {
       const sel = document.getElementById('globalMonthSelect');
-      if (!sel) return;
-      const reports = db.unitReports || [];
-      reports.forEach((r) => ensureMonthOption(r.bulan));
-      const cur = sel.value;
-      const hasCurrent = reports.some((r) => r.bulan === cur);
-      if (!hasCurrent && reports.length) {
-        const latestBulan = reports[0].bulan;
-        ensureMonthOption(latestBulan);
-        sel.value = latestBulan;
-        const uB = document.getElementById('uBulan');
-        const oB = document.getElementById('oBulan');
-        if (uB) uB.value = latestBulan;
-        if (oB) oB.value = latestBulan;
-      }
+      const keepSelected = (sel && sel.value) ? normalizeMonthLabel(sel.value) : getCurrentMonthLabel();
+      initDynamicMonthSelectors(keepSelected || getCurrentMonthLabel());
     }
 
     let isAutoSyncRunning = false;
@@ -2837,6 +2969,9 @@
         syncMonthSelectionAfterCloud();
         pullBukuKasIntoExecutiveInputs();
         renderAll();
+        if (currentUser && currentUser.role === 'kepala_ops') {
+          checkTelegramBotHealth(true);
+        }
 
         const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         if (label) label.textContent = syncedCount > 0 ? `Tersinkron ${nowTime}` : 'Sinkron';
@@ -2855,21 +2990,91 @@
       return { ok: syncedCount > 0, synced: syncedCount, total: tasks.length };
     }
 
+    function setTelegramBadgeUI(state, text) {
+      const el = document.getElementById('telegramStatusBadge');
+      if (!el) return;
+      if (state === 'ok') {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${escapeHtml(text)}</span>`;
+      } else if (state === 'error') {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200 shrink-0';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>${escapeHtml(text)}</span>`;
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${escapeHtml(text)}</span>`;
+      }
+    }
+
+    function isValidTelegramToken(tok) {
+      return /^[0-9]{5,16}:[A-Za-z0-9_-]{20,}$/.test(String(tok || '').trim());
+    }
+
+    async function checkTelegramBotHealth(silent) {
+      const token = (db.settings.botToken || '').trim();
+      const chatId = (db.settings.chatId || '').trim();
+      if (!token) {
+        setTelegramBadgeUI('warn', 'Belum Dikonfigurasi');
+        if (!silent) showToast('Isi Telegram Bot Token terlebih dahulu.', 'warn');
+        return { ok: false, reason: 'Token kosong' };
+      }
+      if (!isValidTelegramToken(token)) {
+        setTelegramBadgeUI('error', 'Format Token Salah');
+        if (!silent) showToast('Format Token Bot tidak valid (harus berupa angka:kode).', 'error');
+        return { ok: false, reason: 'Format token salah' };
+      }
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+        const data = await resp.json();
+        if (resp.ok && data && data.ok && data.result) {
+          const uname = data.result.username ? `@${data.result.username}` : (data.result.first_name || 'Bot Aktif');
+          setTelegramBadgeUI('ok', chatId ? `Terhubung: ${uname}` : `Bot Valid (${uname}) • Isi Chat ID`);
+          if (!silent) showToast(`Bot Telegram aktif: ${uname} (${data.result.first_name || ''})`);
+          return { ok: true, bot: data.result };
+        }
+        const desc = (data && data.description) ? data.description : `HTTP ${resp.status}`;
+        setTelegramBadgeUI('error', 'Token Tidak Valid');
+        if (!silent) showToast(`Bot Telegram gagal diverifikasi: ${desc}`, 'error');
+        return { ok: false, reason: desc };
+      } catch (err) {
+        setTelegramBadgeUI('warn', 'Gagal Cek Jaringan');
+        if (!silent) showToast('Tidak dapat menghubungi api.telegram.org — cek koneksi internet.', 'warn');
+        return { ok: false, reason: 'Network error' };
+      }
+    }
+
     async function dispatchTelegram(eventType, messageHtml) {
       const token = (db.settings.botToken || '').trim();
       const chatId = (db.settings.chatId || '').trim();
       const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
-      let statusLabel = 'SIMULASI (Isi Bot Token di Pengaturan)';
+      let statusLabel = 'SIMULASI (Isi Bot Token & Chat ID di Pengaturan)';
       if (token && chatId) {
-        try {
-          const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text: messageHtml, parse_mode: 'HTML' })
-          });
-          statusLabel = resp.ok ? 'TERKIRIM KE TELEGRAM' : `GAGAL (${resp.status})`;
-        } catch (err) {
-          statusLabel = 'ERROR JARINGAN';
+        if (!isValidTelegramToken(token)) {
+          statusLabel = 'GAGAL: Format Token Bot tidak valid';
+          setTelegramBadgeUI('error', 'Format Token Salah');
+        } else {
+          try {
+            const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: chatId, text: messageHtml, parse_mode: 'HTML' })
+            });
+            let data = null;
+            try { data = await resp.json(); } catch (e) {}
+            if (resp.ok && data && data.ok) {
+              const msgId = data.result && data.result.message_id ? ` #${data.result.message_id}` : '';
+              statusLabel = `TERKIRIM KE TELEGRAM${msgId}`;
+              setTelegramBadgeUI('ok', 'Bot Aktif & Terkirim');
+            } else {
+              const desc = (data && data.description) ? data.description : `HTTP ${resp.status}`;
+              if (/unauthorized/i.test(desc)) statusLabel = 'GAGAL: Token Bot tidak valid';
+              else if (/chat not found/i.test(desc)) statusLabel = 'GAGAL: Chat ID tidak ditemukan (klik /start di bot)';
+              else if (/blocked/i.test(desc)) statusLabel = 'GAGAL: Bot diblokir oleh penerima';
+              else statusLabel = `GAGAL (${desc})`;
+              setTelegramBadgeUI('error', 'Gagal Kirim — Cek Token/Chat ID');
+            }
+          } catch (err) {
+            statusLabel = 'ERROR JARINGAN (api.telegram.org tidak terjangkau)';
+          }
         }
       }
       const plainPreview = messageHtml.replace(/<[^>]+>/g, '').replace(/\n+/g, ' • ').slice(0, 180);
@@ -3540,11 +3745,18 @@
         if (Array.isArray(data.dailyKbmReports) && data.dailyKbmReports.length) db.dailyKbmReports = data.dailyKbmReports;
         if (Array.isArray(data.unitReports) && data.unitReports.length) {
           data.unitReports.forEach((cr) => {
+            const normBulan = normalizeMonthLabel(cr.bulan);
+            if (normBulan) cr.bulan = normBulan;
             db.unitReports = (db.unitReports || []).filter((x) => !(x.unit_name === cr.unit_name && x.bulan === cr.bulan));
             db.unitReports.push(cr);
           });
         }
-        if (Array.isArray(data.opsControls) && data.opsControls.length) db.opsControls = data.opsControls;
+        if (Array.isArray(data.opsControls) && data.opsControls.length) {
+          db.opsControls = data.opsControls.map((oc) => {
+            const normBulan = normalizeMonthLabel(oc.bulan);
+            return normBulan ? { ...oc, bulan: normBulan } : oc;
+          });
+        }
         saveDB();
         renderAll();
         if (!silent) showToast(`Sinkron Cloud berhasil (${(data.dailyKbmReports || []).length} KBM, ${(data.unitReports || []).length} Bulanan).`);
@@ -3855,6 +4067,7 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadDB();
+      initDynamicMonthSelectors(getCurrentMonthLabel());
 
       const oTgl = document.getElementById('oTanggal');
       if (oTgl) oTgl.valueAsDate = new Date();
@@ -4189,20 +4402,38 @@
       document.getElementById('btnPrintKetua')?.addEventListener('click', () => window.print());
 
       // Settings Handlers (RBAC + Secret-Free Backup + Clear Local Cache)
-      document.getElementById('btnSaveTelegram')?.addEventListener('click', () => {
+      document.getElementById('btnSaveTelegram')?.addEventListener('click', async () => {
         if (!requireRole(['kepala_ops'])) return;
         db.settings.botToken = document.getElementById('cfgBotToken').value.trim();
         db.settings.chatId = document.getElementById('cfgChatId').value.trim();
         saveDB();
-        showToast('Pengaturan Telegram disimpan.');
+        const chk = await checkTelegramBotHealth(true);
+        if (chk.ok) {
+          const uname = chk.bot && chk.bot.username ? `@${chk.bot.username}` : 'Bot Telegram';
+          showToast(`Pengaturan Telegram disimpan & terhubung ke ${uname}.`);
+        } else {
+          showToast('Pengaturan Telegram disimpan. ' + (chk.reason || ''), 'warn');
+        }
+      });
+      document.getElementById('btnCheckTelegramBot')?.addEventListener('click', async () => {
+        if (!requireRole(['kepala_ops'])) return;
+        db.settings.botToken = document.getElementById('cfgBotToken').value.trim();
+        db.settings.chatId = document.getElementById('cfgChatId').value.trim();
+        saveDB();
+        await checkTelegramBotHealth(false);
       });
       document.getElementById('btnTestTelegram')?.addEventListener('click', async () => {
         if (!requireRole(['kepala_ops'])) return;
         db.settings.botToken = document.getElementById('cfgBotToken').value.trim();
         db.settings.chatId = document.getElementById('cfgChatId').value.trim();
         saveDB();
-        const res = await dispatchTelegram('TEST_KONEKSI', '🔔 <b>Tes Notifikasi Yayasan Bina Insan Al Huda</b>\nBot Telegram berhasil terhubung!');
-        showToast(`Hasil tes Telegram: ${res}`);
+        const chk = await checkTelegramBotHealth(true);
+        if (!chk.ok) {
+          showToast(`Tes dibatalkan: ${chk.reason || 'Token Bot tidak valid'}`, 'error');
+          return;
+        }
+        const res = await dispatchTelegram('TEST_KONEKSI', '🔔 <b>Tes Notifikasi Portal Yayasan Bina Insan Al Huda</b>\nBot Telegram berhasil terhubung &amp; tersinkron!');
+        showToast(`Hasil tes Telegram: ${res}`, res.includes('TERKIRIM') ? 'ok' : 'error');
       });
       document.getElementById('btnSaveBackend')?.addEventListener('click', () => {
         if (!requireRole(['kepala_ops'])) return;
@@ -4383,7 +4614,8 @@
           photo_data: pendingKbmPhotoData || ''
         };
         const cloudRes = await pushCloudPortalData('save_kbm', kbmPayload);
-        const tgStatus = (cloudRes && cloudRes.ok && cloudRes.tg_status) ? cloudRes.tg_status : await dispatchTelegram('LAPORAN_HARIAN_KBM', tgMsg);
+        const cloudSentTg = Boolean(cloudRes && cloudRes.ok && /terkirim/i.test(String(cloudRes.tg_status || '')));
+        const tgStatus = cloudSentTg ? cloudRes.tg_status : await dispatchTelegram('LAPORAN_HARIAN_KBM', tgMsg);
 
         db.dailyKbmReports = db.dailyKbmReports || [];
         db.dailyKbmReports.unshift({

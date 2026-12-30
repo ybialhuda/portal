@@ -482,6 +482,39 @@
             </button>
           </div>
 
+          <!-- RINGKASAN KAS BULANAN KHUSUS YAYASAN (YYS) -->
+          <div class="ops-only bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">Laporan Bulanan Uang Masuk &amp; Keluar Khusus Yayasan (YYS)</h3>
+                  <span id="dashYysPeriodBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Bulan Aktif</span>
+                </div>
+                <p id="dashYysCountMeta" class="text-xs text-slate-500 mt-0.5">Otomatis tersinkron dari Buku Kas Master (unit YYS, bebas mutasi internal 301) &amp; entri manual Yayasan.</p>
+              </div>
+              <button id="btnGoYysReportFromDash" type="button" class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shrink-0">
+                <span>Rincian &amp; Input Kas Yayasan →</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+                <div class="text-[11px] font-semibold text-emerald-800 uppercase tracking-wide">Uang Masuk Yayasan</div>
+                <div id="dashYysMasuk" class="font-display text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</div>
+                <div id="dashYysMasukSub" class="text-[11px] text-emerald-700">0 transaksi masuk</div>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-1">
+                <div class="text-[11px] font-semibold text-rose-800 uppercase tracking-wide">Uang Keluar Yayasan</div>
+                <div id="dashYysKeluar" class="font-display text-xl font-extrabold text-rose-900 tabular-nums">Rp 0</div>
+                <div id="dashYysKeluarSub" class="text-[11px] text-rose-700">0 transaksi keluar</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 text-white space-y-1">
+                <div class="text-[11px] font-semibold text-emerald-200 uppercase tracking-wide">Surplus / Defisit Bulan Ini</div>
+                <div id="dashYysSelisih" class="font-display text-xl font-extrabold tabular-nums">Rp 0</div>
+                <div id="dashYysSelisihSub" class="text-[11px] text-slate-300">Arus kas bersih khusus Yayasan</div>
+              </div>
+            </div>
+          </div>
+
           <!-- STATUS KEPATUHAN 4 UNIT & JADWAL 3-3-3 (SEMUA ROLE) -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -1204,6 +1237,107 @@
             </div>
           </div>
 
+          <!-- KONTROL & INPUT LAPORAN BULANAN KHUSUS UANG MASUK & KELUAR YAYASAN (YYS) -->
+          <div id="yayasanCashflowCard" class="scroll-mt-24 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5 no-print">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-bold text-slate-900">Laporan Bulanan Uang Masuk &amp; Keluar Khusus Yayasan (YYS)</h3>
+                  <span id="yysCardMonthBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Bulan Aktif</span>
+                </div>
+                <p id="yysCardSourceMeta" class="text-xs text-slate-500 mt-0.5">Terisi otomatis dari 03_Buku_Kas_Utama (unit YYS, tanpa mutasi internal 301) dan dapat ditambah entri manual oleh Kepala Operasional.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnPullYysBukuKas" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition">
+                  Sinkron Buku Kas (YYS)
+                </button>
+                <button id="btnExportYysCsv" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+                  Ekspor CSV Kas Yayasan
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Ringkasan Kas Khusus Yayasan Bulan Terpilih -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+                <div class="font-semibold text-emerald-800">Total Uang Masuk Yayasan</div>
+                <div id="yysKpiMasuk" class="font-display text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</div>
+                <div id="yysKpiMasukSub" class="text-[11px] text-emerald-700">0 transaksi masuk</div>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-1">
+                <div class="font-semibold text-rose-800">Total Uang Keluar Yayasan</div>
+                <div id="yysKpiKeluar" class="font-display text-xl font-extrabold text-rose-900 tabular-nums">Rp 0</div>
+                <div id="yysKpiKeluarSub" class="text-[11px] text-rose-700">0 transaksi keluar</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 text-white space-y-1">
+                <div class="font-semibold text-emerald-200">Surplus / Defisit Kas Yayasan</div>
+                <div id="yysKpiSelisih" class="font-display text-xl font-extrabold tabular-nums">Rp 0</div>
+                <div id="yysKpiSelisihSub" class="text-[11px] text-slate-300">Selisih uang masuk &amp; keluar bulan ini</div>
+              </div>
+            </div>
+
+            <!-- Form Input Manual Khusus Kepala Operasional -->
+            <form id="formYayasanCashflow" class="ops-write-only p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800">+ Tambah Catatan Uang Masuk / Keluar Khusus Yayasan</div>
+                <span class="text-[11px] text-slate-500">Langsung masuk ke tabel cetak Laporan Ketua Yayasan</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label for="ycfTanggal" class="field-label">Tanggal Transaksi *</label>
+                  <input id="ycfTanggal" type="date" required class="field-input" />
+                </div>
+                <div>
+                  <label for="ycfBulan" class="field-label">Bulan Laporan *</label>
+                  <select id="ycfBulan" class="field-input"></select>
+                </div>
+                <div>
+                  <label for="ycfArus" class="field-label">Jenis Arus Kas *</label>
+                  <select id="ycfArus" class="field-input">
+                    <option value="MASUK">Uang Masuk Yayasan (+)</option>
+                    <option value="KELUAR">Uang Keluar Yayasan (-)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ycfNominal" class="field-label">Nominal (Rp) *</label>
+                  <input id="ycfNominal" type="number" min="1" step="1" required placeholder="Contoh: 2500000" class="field-input tabular-nums" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label for="ycfKategori" class="field-label">Kategori *</label>
+                  <input id="ycfKategori" list="ycfKategoriList" type="text" required placeholder="Misal: Donasi / Subsidi Unit" class="field-input" />
+                  <datalist id="ycfKategoriList">
+                    <option value="Donasi, Infaq, & Dana Hibah"></option>
+                    <option value="Setoran SPP / Syahriyah Unit"></option>
+                    <option value="Subsidi Operasional Unit"></option>
+                    <option value="SDM & Kesejahteraan Yayasan"></option>
+                    <option value="Operasional & Administrasi Yayasan"></option>
+                    <option value="Sarpras & Pembangunan"></option>
+                    <option value="Konsumsi & Program Sosial"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label for="ycfSumber" class="field-label">Sumber / Tujuan Kas *</label>
+                  <select id="ycfSumber" class="field-input">
+                    <option value="Rekening Yayasan">Rekening Yayasan</option>
+                    <option value="Kas Kecil Pusat">Kas Kecil Pusat</option>
+                    <option value="Tunai Bendahara Yayasan">Tunai Bendahara Yayasan</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="ycfUraian" class="field-label">Uraian Transaksi *</label>
+                  <input id="ycfUraian" type="text" required placeholder="Contoh: Donasi muhsinin untuk operasional pesantren" class="field-input" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold shadow-xs transition">
+                  + Simpan ke Laporan Kas Yayasan
+                </button>
+              </div>
+            </form>
+          </div>
+
           <!-- Pratinjau Surat Laporan Siap Cetak -->
           <div id="executiveReportPreview" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-6 print-only-clean">
             <div class="flex flex-col sm:flex-row items-center gap-4 border-b-2 border-emerald-900 pb-5 text-center sm:text-left">
@@ -1254,8 +1388,46 @@
               </div>
             </div>
 
+            <div id="prevYayasanCashflowSection" class="scroll-mt-24 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <h4 class="text-sm font-bold text-emerald-900">C. Laporan Bulanan Uang Masuk &amp; Uang Keluar Khusus Yayasan (YYS)</h4>
+                <span id="prevYysMeta" class="text-[11px] text-slate-500">Khusus transaksi unit YYS (eliminasi mutasi internal 301)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between">
+                  <span class="text-emerald-800 font-medium">Uang Masuk (YYS)</span>
+                  <strong id="prevYysMasuk" class="text-emerald-900 tabular-nums">Rp 0</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 flex items-center justify-between">
+                  <span class="text-rose-800 font-medium">Uang Keluar (YYS)</span>
+                  <strong id="prevYysKeluar" class="text-rose-900 tabular-nums">Rp 0</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between">
+                  <span class="text-slate-700 font-medium">Surplus / Defisit</span>
+                  <strong id="prevYysSelisih" class="text-slate-900 tabular-nums">Rp 0</strong>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-emerald-900 text-white">
+                      <th class="p-3 whitespace-nowrap">Tanggal</th>
+                      <th class="p-3">Kategori &amp; Sumber Kas</th>
+                      <th class="p-3">Uraian Transaksi</th>
+                      <th class="p-3 text-right whitespace-nowrap">Uang Masuk (Rp)</th>
+                      <th class="p-3 text-right whitespace-nowrap">Uang Keluar (Rp)</th>
+                      <th class="p-3 text-right whitespace-nowrap">Saldo Berjalan (Rp)</th>
+                      <th class="p-3 text-right whitespace-nowrap no-print">Sumber / Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prevYysTableBody" class="divide-y divide-slate-200"></tbody>
+                  <tfoot id="prevYysTableFoot" class="bg-slate-50 border-t-2 border-slate-300 font-bold"></tfoot>
+                </table>
+              </div>
+            </div>
+
             <div class="space-y-2.5">
-              <h4 class="text-sm font-bold text-emerald-900">C. Progres &amp; Evaluasi Unit Lembaga</h4>
+              <h4 class="text-sm font-bold text-emerald-900">D. Progres &amp; Evaluasi Unit Lembaga</h4>
               <div class="overflow-x-auto rounded-xl border border-slate-200">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
@@ -1272,7 +1444,7 @@
             </div>
 
             <div class="space-y-2">
-              <h4 class="text-sm font-bold text-emerald-900">D. Usulan Keputusan &amp; Arahan Ketua Yayasan</h4>
+              <h4 class="text-sm font-bold text-emerald-900">E. Usulan Keputusan &amp; Arahan Ketua Yayasan</h4>
               <p id="prevUsulan" class="text-xs sm:text-sm text-slate-800 bg-amber-50/70 p-4 rounded-xl border border-amber-200"></p>
             </div>
           </div>
@@ -1618,6 +1790,8 @@
         totalTransaksi: 28,
         selisihMutasi301: 0
       },
+      bukuKasYysRows: [],
+      yayasanCashflow: [],
       antreanValidasi: [
         { id_transaksi: 'STG-202611-001', waktu_input: '2026-11-27 09:32', tanggal_struk: '2026-11-26', kode_unit: 'YYS', arus_kas: 'KELUAR', kode_akun: '201', nama_kategori: 'SDM & Kesejahteraan', uraian_transaksi: 'Subsidi yayasan bulan nov 2026 ke ra/tk', kas_masuk: 0, kas_keluar: 2250000, sumber_kas: 'Rekening Yayasan', link_bukti_struk: 'https://drive.google.com/open?id=1GCk9SbgXyqlQV8MXTpRlMmUaMiN26Tuy', penginput: 'Kepala Operasional', status_audit: 'Valid', cek_anomali: 'Indikasi Duplikat' },
         { id_transaksi: 'STG-202611-002', waktu_input: '2026-11-27 09:35', tanggal_struk: '2026-11-26', kode_unit: 'YYS', arus_kas: 'KELUAR', kode_akun: '201', nama_kategori: 'SDM & Kesejahteraan', uraian_transaksi: 'Subsidi yayasan bulan November 2026 ke Mdtu', kas_masuk: 0, kas_keluar: 3350000, sumber_kas: 'Rekening Yayasan', link_bukti_struk: 'https://drive.google.com/open?id=1EOFT9AP1BAjLMiTsVRzIIDvJVmM-wckf', penginput: 'Kepala Operasional', status_audit: 'Valid', cek_anomali: 'Indikasi Duplikat' },
@@ -2267,7 +2441,8 @@
     }
 
     function formatRp(n) {
-      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+      const val = Number(n) || 0;
+      return (val < 0 ? '-Rp ' : 'Rp ') + Math.abs(val).toLocaleString('id-ID');
     }
 
     function loadDB() {
@@ -2293,6 +2468,16 @@
           });
           (db.dailyKbmReports || []).forEach((r) => { if (r.unit_name === OLD_PPTQ) r.unit_name = NEW_PPTQ; });
           if (!db.bukuKas) db.bukuKas = JSON.parse(JSON.stringify(INITIAL_DB.bukuKas));
+          if (!Array.isArray(db.bukuKasYysRows)) db.bukuKasYysRows = [];
+          if (!Array.isArray(db.yayasanCashflow)) db.yayasanCashflow = [];
+          db.bukuKasYysRows.forEach((r) => {
+            const norm = normalizeMonthLabel(r.bulan || r.tanggal);
+            if (norm) r.bulan = norm;
+          });
+          db.yayasanCashflow.forEach((r) => {
+            const norm = normalizeMonthLabel(r.bulan || r.tanggal);
+            if (norm) r.bulan = norm;
+          });
           if (!db.antreanValidasi || !db.antreanValidasi.length) db.antreanValidasi = JSON.parse(JSON.stringify(INITIAL_DB.antreanValidasi));
           if (!db.settings) db.settings = JSON.parse(JSON.stringify(INITIAL_DB.settings));
           if (!db.settings.customLogoDataUrl) db.settings.customLogoDataUrl = INITIAL_DB.settings.customLogoDataUrl;
@@ -2683,11 +2868,19 @@
         return false;
       }
       const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
+      const idxId = headers.findIndex((h) => h.includes('id_transaksi'));
+      const idxTanggal = headers.findIndex((h) => h.includes('tanggal_struk'));
+      const idxWaktu = headers.findIndex((h) => h.includes('waktu_input'));
       const idxUnit = headers.findIndex((h) => h.includes('kode_unit'));
+      const idxArus = headers.findIndex((h) => h.includes('arus_kas'));
       const idxAkun = headers.findIndex((h) => h.includes('kode_akun'));
+      const idxKategori = headers.findIndex((h) => h.includes('nama_kategori'));
+      const idxUraian = headers.findIndex((h) => h.includes('uraian_transaksi'));
       const idxMasuk = headers.findIndex((h) => h.includes('kas_masuk'));
       const idxKeluar = headers.findIndex((h) => h.includes('kas_keluar'));
       const idxSumber = headers.findIndex((h) => h.includes('sumber_kas'));
+      const idxBukti = headers.findIndex((h) => h.includes('link_bukti'));
+      const idxPenginput = headers.findIndex((h) => h.includes('penginput'));
       const idxStatus = headers.findIndex((h) => h.includes('status_audit'));
 
       if (idxUnit === -1 || idxMasuk === -1 || idxKeluar === -1) {
@@ -2696,6 +2889,7 @@
       }
 
       let masukEks = 0, keluarEks = 0, sdm201 = 0, kons204 = 0, mutMasuk = 0, mutKeluar = 0, kkMasuk = 0, kkKeluar = 0, cnt = 0;
+      const yysRows = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i]);
         const unit = (cols[idxUnit] || '').trim();
@@ -2708,7 +2902,8 @@
         const akun = idxAkun >= 0 ? String(cols[idxAkun] || '').split('.')[0].trim() : '';
         const m = parseNominalStr(cols[idxMasuk]);
         const k = parseNominalStr(cols[idxKeluar]);
-        const sumber = idxSumber >= 0 ? (cols[idxSumber] || '').toLowerCase() : '';
+        const sumberRaw = idxSumber >= 0 ? String(cols[idxSumber] || '').trim() : '';
+        const sumber = sumberRaw.toLowerCase();
         if (akun === '301') { mutMasuk += m; mutKeluar += k; }
         else {
           masukEks += m; keluarEks += k;
@@ -2716,6 +2911,28 @@
           if (akun === '204') kons204 += k;
         }
         if (sumber.includes('kas kecil')) { kkMasuk += m; kkKeluar += k; }
+
+        if (unit.toUpperCase() === 'YYS' && akun !== '301' && (m > 0 || k > 0)) {
+          const rawTgl = (idxTanggal >= 0 ? cols[idxTanggal] : '') || (idxWaktu >= 0 ? String(cols[idxWaktu] || '').slice(0, 10) : '');
+          const cleanTgl = String(rawTgl || '').trim();
+          const normBulan = normalizeMonthLabel(cleanTgl) || getCurrentMonthLabel();
+          const arusRaw = idxArus >= 0 ? String(cols[idxArus] || '').trim().toUpperCase() : '';
+          yysRows.push({
+            id: (idxId >= 0 && cols[idxId]) ? String(cols[idxId]).trim() : `YYS-${i}`,
+            tanggal: cleanTgl || '-',
+            bulan: normBulan,
+            arus_kas: m > 0 && k === 0 ? 'MASUK' : (k > 0 && m === 0 ? 'KELUAR' : (arusRaw || (m >= k ? 'MASUK' : 'KELUAR'))),
+            kode_akun: akun,
+            kategori: (idxKategori >= 0 && cols[idxKategori]) ? String(cols[idxKategori]).trim() : (m > 0 ? 'Pemasukan Yayasan' : 'Pengeluaran Yayasan'),
+            uraian: (idxUraian >= 0 && cols[idxUraian]) ? String(cols[idxUraian]).trim() : '-',
+            uang_masuk: m,
+            uang_keluar: k,
+            sumber_kas: sumberRaw || 'Rekening Yayasan',
+            bukti_url: (idxBukti >= 0 && cols[idxBukti]) ? String(cols[idxBukti]).trim() : '',
+            penginput: (idxPenginput >= 0 && cols[idxPenginput]) ? String(cols[idxPenginput]).trim() : 'Buku Kas Master',
+            source: 'buku_kas'
+          });
+        }
       }
 
       const saldoAwal = db.bukuKas.saldoAwal || 21264868;
@@ -2728,10 +2945,63 @@
       db.bukuKas.totalTransaksi = cnt;
       db.bukuKas.selisihMutasi301 = mutMasuk - mutKeluar;
       db.bukuKas.lastSynced = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' (' + sourceLabel + ')';
+      db.bukuKasYysRows = yysRows;
       saveDB();
+      syncMonthSelectionAfterCloud();
       pullBukuKasIntoExecutiveInputs();
       renderAll();
       return true;
+    }
+
+    function getYayasanMonthlyCashflow(bulan) {
+      const targetBulan = normalizeMonthLabel(bulan) || bulan;
+      const synced = (db.bukuKasYysRows || [])
+        .filter((r) => (normalizeMonthLabel(r.bulan || r.tanggal) || r.bulan) === targetBulan)
+        .map((r) => ({ ...r, source: 'buku_kas' }));
+      const manual = (db.yayasanCashflow || [])
+        .filter((r) => (normalizeMonthLabel(r.bulan || r.tanggal) || r.bulan) === targetBulan)
+        .map((r) => ({ ...r, source: 'manual' }));
+
+      const merged = [...synced, ...manual].sort((a, b) => {
+        const ta = String(a.tanggal || '');
+        const tb = String(b.tanggal || '');
+        if (ta !== tb) return ta.localeCompare(tb);
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      let runningSaldo = 0;
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      let countMasuk = 0;
+      let countKeluar = 0;
+
+      const rows = merged.map((r) => {
+        const masuk = Math.max(0, Number(r.uang_masuk) || 0);
+        const keluar = Math.max(0, Number(r.uang_keluar) || 0);
+        totalMasuk += masuk;
+        totalKeluar += keluar;
+        if (masuk > 0) countMasuk++;
+        if (keluar > 0) countKeluar++;
+        runningSaldo += (masuk - keluar);
+        return {
+          ...r,
+          uang_masuk: masuk,
+          uang_keluar: keluar,
+          saldo_berjalan: runningSaldo
+        };
+      });
+
+      return {
+        bulan: targetBulan,
+        rows,
+        totalMasuk,
+        totalKeluar,
+        selisihBersih: totalMasuk - totalKeluar,
+        countMasuk,
+        countKeluar,
+        countSynced: synced.length,
+        countManual: manual.length
+      };
     }
 
     function pullBukuKasIntoExecutiveInputs() {
@@ -2896,7 +3166,9 @@
       const extraRaw = [
         targetSelected,
         ...(db.unitReports || []).map((r) => r.bulan),
-        ...(db.opsControls || []).map((r) => r.bulan)
+        ...(db.opsControls || []).map((r) => r.bulan),
+        ...(db.bukuKasYysRows || []).map((r) => r.bulan || r.tanggal),
+        ...(db.yayasanCashflow || []).map((r) => r.bulan || r.tanggal)
       ];
       extraRaw.forEach((raw) => {
         const ym = parseMonthToYearMonth(raw);
@@ -2905,7 +3177,7 @@
 
       const sorted = Array.from(monthMap.values()).sort((a, b) => a.key - b.key);
 
-      ['globalMonthSelect', 'uBulan', 'oBulan'].forEach((selId) => {
+      ['globalMonthSelect', 'uBulan', 'oBulan', 'ycfBulan'].forEach((selId) => {
         const sel = document.getElementById(selId);
         if (!sel) return;
         sel.innerHTML = '';
@@ -3130,6 +3402,7 @@
       renderTelegramLogs();
       renderUnitDatabaseTable(unitRows);
       renderOpsDatabaseTable(opsRows);
+      renderYayasanMonthlyCashflow(bulan);
       renderExecutivePreview(bulan, unitRows, opsRows, totSetor, totTunggak, hCnt, pCnt, bCnt);
     }
 
@@ -3417,6 +3690,182 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function renderYayasanMonthlyCashflow(bulan) {
+      const data = getYayasanMonthlyCashflow(bulan);
+      const isOps = currentUser && currentUser.role === 'kepala_ops';
+      const selisihPrefix = data.selisihBersih > 0 ? '+' : '';
+      const selisihLabel = data.selisihBersih >= 0 ? 'Surplus' : 'Defisit';
+
+      // 1. Update ringkasan di Beranda (Dashboard)
+      const dashPeriod = document.getElementById('dashYysPeriodBadge');
+      const dashMeta = document.getElementById('dashYysCountMeta');
+      const dashMasuk = document.getElementById('dashYysMasuk');
+      const dashMasukSub = document.getElementById('dashYysMasukSub');
+      const dashKeluar = document.getElementById('dashYysKeluar');
+      const dashKeluarSub = document.getElementById('dashYysKeluarSub');
+      const dashSelisih = document.getElementById('dashYysSelisih');
+      const dashSelisihSub = document.getElementById('dashYysSelisihSub');
+
+      if (dashPeriod) dashPeriod.textContent = data.bulan;
+      if (dashMeta) {
+        dashMeta.textContent = data.rows.length
+          ? `${data.rows.length} transaksi khusus Yayasan (${data.countSynced} Buku Kas Master • ${data.countManual} input manual)`
+          : `Belum ada transaksi khusus Yayasan (YYS) tercatat untuk ${data.bulan}.`;
+      }
+      if (dashMasuk) dashMasuk.textContent = formatRp(data.totalMasuk);
+      if (dashMasukSub) dashMasukSub.textContent = `${data.countMasuk} transaksi uang masuk`;
+      if (dashKeluar) dashKeluar.textContent = formatRp(data.totalKeluar);
+      if (dashKeluarSub) dashKeluarSub.textContent = `${data.countKeluar} transaksi uang keluar`;
+      if (dashSelisih) {
+        dashSelisih.textContent = `${selisihPrefix}${formatRp(data.selisihBersih)}`;
+        dashSelisih.className = 'font-display text-xl font-extrabold tabular-nums ' + (data.selisihBersih >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      }
+      if (dashSelisihSub) dashSelisihSub.textContent = `${selisihLabel} bersih khusus Yayasan (${data.bulan})`;
+
+      // 2. Update Kartu Kontrol & KPI di Tab Laporan Ketua Yayasan
+      const cardBadge = document.getElementById('yysCardMonthBadge');
+      const cardMeta = document.getElementById('yysCardSourceMeta');
+      const kpiMasuk = document.getElementById('yysKpiMasuk');
+      const kpiMasukSub = document.getElementById('yysKpiMasukSub');
+      const kpiKeluar = document.getElementById('yysKpiKeluar');
+      const kpiKeluarSub = document.getElementById('yysKpiKeluarSub');
+      const kpiSelisih = document.getElementById('yysKpiSelisih');
+      const kpiSelisihSub = document.getElementById('yysKpiSelisihSub');
+
+      if (cardBadge) cardBadge.textContent = data.bulan;
+      if (cardMeta) {
+        cardMeta.textContent = `Periode ${data.bulan}: ${data.countSynced} baris sinkron Buku Kas (unit YYS) + ${data.countManual} entri manual. Mutasi internal 301 otomatis dieliminasi.`;
+      }
+      if (kpiMasuk) kpiMasuk.textContent = formatRp(data.totalMasuk);
+      if (kpiMasukSub) kpiMasukSub.textContent = `${data.countMasuk} transaksi uang masuk`;
+      if (kpiKeluar) kpiKeluar.textContent = formatRp(data.totalKeluar);
+      if (kpiKeluarSub) kpiKeluarSub.textContent = `${data.countKeluar} transaksi uang keluar`;
+      if (kpiSelisih) {
+        kpiSelisih.textContent = `${selisihPrefix}${formatRp(data.selisihBersih)}`;
+        kpiSelisih.className = 'font-display text-xl font-extrabold tabular-nums ' + (data.selisihBersih >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      }
+      if (kpiSelisihSub) kpiSelisihSub.textContent = `${selisihLabel} arus kas khusus Yayasan`;
+
+      // 3. Update Bagian C Pratinjau Cetak / PDF Laporan Ketua Yayasan
+      const prevMeta = document.getElementById('prevYysMeta');
+      const prevMasuk = document.getElementById('prevYysMasuk');
+      const prevKeluar = document.getElementById('prevYysKeluar');
+      const prevSelisih = document.getElementById('prevYysSelisih');
+      if (prevMeta) prevMeta.textContent = `Periode ${data.bulan} • ${data.rows.length} transaksi valid unit YYS (tanpa mutasi internal 301)`;
+      if (prevMasuk) prevMasuk.textContent = formatRp(data.totalMasuk);
+      if (prevKeluar) prevKeluar.textContent = formatRp(data.totalKeluar);
+      if (prevSelisih) {
+        prevSelisih.textContent = `${selisihPrefix}${formatRp(data.selisihBersih)} (${selisihLabel})`;
+        prevSelisih.className = 'tabular-nums ' + (data.selisihBersih >= 0 ? 'text-emerald-800' : 'text-rose-700');
+      }
+
+      const tbody = document.getElementById('prevYysTableBody');
+      const tfoot = document.getElementById('prevYysTableFoot');
+      if (!tbody || !tfoot) return;
+
+      tbody.innerHTML = '';
+      if (!data.rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-slate-400">Belum ada transaksi Uang Masuk atau Uang Keluar khusus Yayasan (YYS) pada periode ${escapeHtml(data.bulan)}. Klik "Sinkron Buku Kas (YYS)" atau tambahkan entri manual di atas.</td></tr>`;
+      } else {
+        data.rows.forEach((r) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/70';
+          const safeBukti = sanitizeUrl(r.bukti_url);
+          const buktiLink = safeBukti
+            ? `<a href="${escapeHtml(safeBukti)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:underline font-semibold">Bukti ↗</a>`
+            : '';
+          const sourceActionHtml = r.source === 'manual'
+            ? `<div class="inline-flex items-center justify-end gap-2">
+                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Manual</span>
+                 ${isOps ? `<button type="button" data-delycf="${escapeHtml(String(r.id))}" class="del-ycf-btn text-rose-600 hover:underline font-semibold">Hapus</button>` : ''}
+               </div>`
+            : `<div class="inline-flex items-center justify-end gap-2">
+                 <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Buku Kas</span>
+                 ${buktiLink}
+               </div>`;
+
+          tr.innerHTML = `
+            <td class="p-3 font-medium text-slate-800 whitespace-nowrap tabular-nums">${escapeHtml(r.tanggal || '-')}</td>
+            <td class="p-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(r.kategori || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.sumber_kas || 'Rekening Yayasan')}${r.kode_akun ? ` • Akun ${escapeHtml(r.kode_akun)}` : ''}</div>
+            </td>
+            <td class="p-3 text-slate-700 leading-snug">${escapeHtml(r.uraian || '-')}</td>
+            <td class="p-3 text-right font-semibold tabular-nums whitespace-nowrap ${r.uang_masuk > 0 ? 'text-emerald-800' : 'text-slate-300'}">${r.uang_masuk > 0 ? formatRp(r.uang_masuk) : '-'}</td>
+            <td class="p-3 text-right font-semibold tabular-nums whitespace-nowrap ${r.uang_keluar > 0 ? 'text-rose-700' : 'text-slate-300'}">${r.uang_keluar > 0 ? formatRp(r.uang_keluar) : '-'}</td>
+            <td class="p-3 text-right font-bold tabular-nums whitespace-nowrap ${r.saldo_berjalan >= 0 ? 'text-slate-900' : 'text-rose-700'}">${r.saldo_berjalan > 0 ? '+' : ''}${formatRp(r.saldo_berjalan)}</td>
+            <td class="p-3 text-right whitespace-nowrap no-print">${sourceActionHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.del-ycf-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!requireRole(['kepala_ops'])) return;
+            const targetId = String(btn.getAttribute('data-delycf') || '');
+            db.yayasanCashflow = (db.yayasanCashflow || []).filter((x) => String(x.id) !== targetId);
+            saveDB();
+            renderAll();
+            showToast('Catatan kas khusus Yayasan dihapus.');
+          });
+        });
+      }
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="p-3 text-slate-900">TOTAL BULAN ${escapeHtml(data.bulan.toUpperCase())} (KHUSUS YAYASAN)</td>
+          <td class="p-3 text-right text-emerald-800 tabular-nums whitespace-nowrap">${formatRp(data.totalMasuk)}</td>
+          <td class="p-3 text-right text-rose-700 tabular-nums whitespace-nowrap">${formatRp(data.totalKeluar)}</td>
+          <td class="p-3 text-right tabular-nums whitespace-nowrap ${data.selisihBersih >= 0 ? 'text-emerald-900' : 'text-rose-800'}">${selisihPrefix}${formatRp(data.selisihBersih)}</td>
+          <td class="p-3 text-right text-[11px] font-semibold text-slate-500 no-print">${escapeHtml(selisihLabel)}</td>
+        </tr>
+      `;
+    }
+
+    function exportYayasanCashflowCsv() {
+      const bulan = getSelectedMonth();
+      const data = getYayasanMonthlyCashflow(bulan);
+      const headers = ['Tanggal', 'Bulan', 'ID_Transaksi', 'Kategori', 'Sumber_Kas', 'Uraian_Transaksi', 'Uang_Masuk_Rp', 'Uang_Keluar_Rp', 'Saldo_Berjalan_Rp', 'Sumber_Data'];
+      const lines = [headers.map(sanitizeCsvCell).join(',')];
+      data.rows.forEach((r) => {
+        lines.push([
+          r.tanggal,
+          data.bulan,
+          r.id,
+          r.kategori,
+          r.sumber_kas,
+          r.uraian,
+          r.uang_masuk,
+          r.uang_keluar,
+          r.saldo_berjalan,
+          r.source === 'manual' ? 'Manual Portal' : 'Buku Kas Master (YYS)'
+        ].map(sanitizeCsvCell).join(','));
+      });
+      lines.push([
+        'TOTAL',
+        data.bulan,
+        '',
+        '',
+        '',
+        'TOTAL BULAN INI (KHUSUS YAYASAN)',
+        data.totalMasuk,
+        data.totalKeluar,
+        data.selisihBersih,
+        data.selisihBersih >= 0 ? 'Surplus' : 'Defisit'
+      ].map(sanitizeCsvCell).join(','));
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Kas_Yayasan_${data.bulan.replace(/\s+/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`CSV Laporan Kas Yayasan (${data.bulan}) diunduh.`);
     }
 
     function renderOpsCheckboxes() {
@@ -3757,6 +4206,12 @@
             return normBulan ? { ...oc, bulan: normBulan } : oc;
           });
         }
+        if (Array.isArray(data.yayasanCashflow) && data.yayasanCashflow.length) {
+          db.yayasanCashflow = data.yayasanCashflow.map((yc) => {
+            const normBulan = normalizeMonthLabel(yc.bulan || yc.tanggal);
+            return normBulan ? { ...yc, bulan: normBulan, source: 'manual' } : { ...yc, source: 'manual' };
+          });
+        }
         saveDB();
         renderAll();
         if (!silent) showToast(`Sinkron Cloud berhasil (${(data.dailyKbmReports || []).length} KBM, ${(data.unitReports || []).length} Bulanan).`);
@@ -4073,6 +4528,8 @@
       if (oTgl) oTgl.valueAsDate = new Date();
       const kbmTgl = document.getElementById('kbmTanggal');
       if (kbmTgl) kbmTgl.valueAsDate = new Date();
+      const ycfTgl = document.getElementById('ycfTanggal');
+      if (ycfTgl) ycfTgl.valueAsDate = new Date();
 
       document.getElementById('cfgBotToken').value = db.settings.botToken || '';
       document.getElementById('cfgChatId').value = db.settings.chatId || '';
@@ -4204,11 +4661,19 @@
       });
       document.getElementById('btnGoKetuaFromHasil')?.addEventListener('click', () => switchTab('tab-ketua'));
       document.getElementById('btnShortcutToKetua')?.addEventListener('click', () => switchTab('tab-ketua'));
+      document.getElementById('btnGoYysReportFromDash')?.addEventListener('click', () => {
+        switchTab('tab-ketua');
+        setTimeout(() => {
+          document.getElementById('yayasanCashflowCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      });
 
       // Month sync
       document.getElementById('globalMonthSelect').addEventListener('change', (e) => {
         document.getElementById('uBulan').value = e.target.value;
         document.getElementById('oBulan').value = e.target.value;
+        const ycfBul = document.getElementById('ycfBulan');
+        if (ycfBul) ycfBul.value = e.target.value;
         renderAll();
       });
 
@@ -4385,16 +4850,100 @@
         showToast(`Kontrol ${payload.jenis_kontrol} tersimpan! (${tgStatus})`);
       });
 
+      // Yayasan Monthly Cash-In / Cash-Out Actions (RBAC + Escaped Telegram HTML)
+      document.getElementById('ycfTanggal')?.addEventListener('change', (e) => {
+        const norm = normalizeMonthLabel(e.target.value);
+        if (norm) {
+          ensureMonthOption(norm);
+          const ycfBul = document.getElementById('ycfBulan');
+          if (ycfBul) ycfBul.value = norm;
+        }
+      });
+
+      document.getElementById('btnPullYysBukuKas')?.addEventListener('click', async () => {
+        const ok = await syncBukuKasLive(false);
+        if (ok) {
+          const yys = getYayasanMonthlyCashflow(getSelectedMonth());
+          showToast(`Kas Yayasan (${yys.bulan}): ${yys.countSynced} baris sinkron dari Buku Kas Master.`);
+        }
+      });
+
+      document.getElementById('btnExportYysCsv')?.addEventListener('click', () => {
+        if (!requireRole(['kepala_ops', 'pengurus_yayasan'])) return;
+        exportYayasanCashflowCsv();
+      });
+
+      document.getElementById('formYayasanCashflow')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!requireRole(['kepala_ops'])) return;
+        const tanggal = (document.getElementById('ycfTanggal')?.value || '').trim();
+        const bulanRaw = (document.getElementById('ycfBulan')?.value || '').trim();
+        const bulan = normalizeMonthLabel(bulanRaw || tanggal) || getSelectedMonth();
+        const arus = (document.getElementById('ycfArus')?.value || 'MASUK').toUpperCase() === 'KELUAR' ? 'KELUAR' : 'MASUK';
+        const nominal = Math.max(0, Math.round(Number(document.getElementById('ycfNominal')?.value) || 0));
+        const kategori = (document.getElementById('ycfKategori')?.value || '').trim();
+        const sumberKas = (document.getElementById('ycfSumber')?.value || 'Rekening Yayasan').trim();
+        const uraian = (document.getElementById('ycfUraian')?.value || '').trim();
+
+        if (!tanggal || !nominal || !kategori || !uraian) {
+          showToast('Lengkapi tanggal, kategori, nominal (>0), dan uraian transaksi Yayasan.', 'error');
+          return;
+        }
+
+        const payload = {
+          id: 'YCF-' + Date.now(),
+          tanggal,
+          bulan,
+          arus_kas: arus,
+          kode_akun: '',
+          kategori,
+          uraian,
+          uang_masuk: arus === 'MASUK' ? nominal : 0,
+          uang_keluar: arus === 'KELUAR' ? nominal : 0,
+          sumber_kas: sumberKas,
+          bukti_url: '',
+          penginput: currentUser ? currentUser.full_name : 'Kepala Operasional',
+          source: 'manual'
+        };
+
+        if (!Array.isArray(db.yayasanCashflow)) db.yayasanCashflow = [];
+        db.yayasanCashflow.push(payload);
+        saveDB();
+        pushCloudPortalData('save_yayasan_cashflow', payload);
+
+        ensureMonthOption(bulan);
+        const globalSel = document.getElementById('globalMonthSelect');
+        if (globalSel) globalSel.value = bulan;
+        const uBul = document.getElementById('uBulan');
+        if (uBul) uBul.value = bulan;
+        const oBul = document.getElementById('oBulan');
+        if (oBul) oBul.value = bulan;
+        const ycfBul = document.getElementById('ycfBulan');
+        if (ycfBul) ycfBul.value = bulan;
+
+        document.getElementById('ycfNominal').value = '';
+        document.getElementById('ycfUraian').value = '';
+        renderAll();
+        showToast(`${arus === 'MASUK' ? 'Uang Masuk' : 'Uang Keluar'} Yayasan (${formatRp(nominal)}) tersimpan ke laporan ${bulan}.`);
+      });
+
       // Ketua Yayasan Report Actions (RBAC + Escaped Telegram HTML)
       document.getElementById('btnSendKetuaTelegram')?.addEventListener('click', async () => {
         if (!requireRole(['kepala_ops'])) return;
         const bulan = getSelectedMonth();
         const unitRows = db.unitReports.filter((r) => r.bulan === bulan);
+        const yys = getYayasanMonthlyCashflow(bulan);
+        const yysPrefix = yys.selisihBersih > 0 ? '+' : '';
+        const yysLabel = yys.selisihBersih >= 0 ? 'Surplus' : 'Defisit';
         const msg =
           `📊 <b>LAPORAN BULANAN KEPALA OPERASIONAL KE KETUA YAYASAN</b>\n` +
           `🏛 Yayasan Bina Insan Al Huda | <b>${escapeHtml(bulan)}</b>\n` +
-          `• Pemasukan Eksternal: ${formatRp(db.bukuKas.pemasukanEksternal)}\n` +
+          `• Pemasukan Eksternal (Konsolidasi): ${formatRp(db.bukuKas.pemasukanEksternal)}\n` +
           `• Saldo Kas Konsolidasi: <b>${formatRp(document.getElementById('execSaldo').value)}</b>\n` +
+          `• <b>Kas Khusus Yayasan (${escapeHtml(bulan)})</b>:\n` +
+          `  - Uang Masuk: ${formatRp(yys.totalMasuk)} (${yys.countMasuk} trx)\n` +
+          `  - Uang Keluar: ${formatRp(yys.totalKeluar)} (${yys.countKeluar} trx)\n` +
+          `  - Selisih Bersih: <b>${yysPrefix}${formatRp(yys.selisihBersih)} (${yysLabel})</b>\n` +
           `• Unit Melapor: ${unitRows.length}/4 unit`;
         const tgStatus = await dispatchTelegram('LAPORAN_KETUA_YAYASAN', msg);
         showToast(`Laporan Ketua Yayasan diproses (${tgStatus}).`);

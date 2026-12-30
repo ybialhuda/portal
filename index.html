@@ -1792,6 +1792,7 @@
       },
       bukuKasYysRows: [],
       yayasanCashflow: [],
+      seenBukuKasMasukIds: [],
       antreanValidasi: [
         { id_transaksi: 'STG-202611-001', waktu_input: '2026-11-27 09:32', tanggal_struk: '2026-11-26', kode_unit: 'YYS', arus_kas: 'KELUAR', kode_akun: '201', nama_kategori: 'SDM & Kesejahteraan', uraian_transaksi: 'Subsidi yayasan bulan nov 2026 ke ra/tk', kas_masuk: 0, kas_keluar: 2250000, sumber_kas: 'Rekening Yayasan', link_bukti_struk: 'https://drive.google.com/open?id=1GCk9SbgXyqlQV8MXTpRlMmUaMiN26Tuy', penginput: 'Kepala Operasional', status_audit: 'Valid', cek_anomali: 'Indikasi Duplikat' },
         { id_transaksi: 'STG-202611-002', waktu_input: '2026-11-27 09:35', tanggal_struk: '2026-11-26', kode_unit: 'YYS', arus_kas: 'KELUAR', kode_akun: '201', nama_kategori: 'SDM & Kesejahteraan', uraian_transaksi: 'Subsidi yayasan bulan November 2026 ke Mdtu', kas_masuk: 0, kas_keluar: 3350000, sumber_kas: 'Rekening Yayasan', link_bukti_struk: 'https://drive.google.com/open?id=1EOFT9AP1BAjLMiTsVRzIIDvJVmM-wckf', penginput: 'Kepala Operasional', status_audit: 'Valid', cek_anomali: 'Indikasi Duplikat' },
@@ -2470,6 +2471,7 @@
           if (!db.bukuKas) db.bukuKas = JSON.parse(JSON.stringify(INITIAL_DB.bukuKas));
           if (!Array.isArray(db.bukuKasYysRows)) db.bukuKasYysRows = [];
           if (!Array.isArray(db.yayasanCashflow)) db.yayasanCashflow = [];
+          if (!Array.isArray(db.seenBukuKasMasukIds)) db.seenBukuKasMasukIds = [];
           db.bukuKasYysRows.forEach((r) => {
             const norm = normalizeMonthLabel(r.bulan || r.tanggal);
             if (norm) r.bulan = norm;
@@ -2890,6 +2892,7 @@
 
       let masukEks = 0, keluarEks = 0, sdm201 = 0, kons204 = 0, mutMasuk = 0, mutKeluar = 0, kkMasuk = 0, kkKeluar = 0, cnt = 0;
       const yysRows = [];
+      const masukRows = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i]);
         const unit = (cols[idxUnit] || '').trim();
@@ -2912,19 +2915,35 @@
         }
         if (sumber.includes('kas kecil')) { kkMasuk += m; kkKeluar += k; }
 
+        const rowId = (idxId >= 0 && cols[idxId]) ? String(cols[idxId]).trim() : `ROW-${i}`;
+        const rawTgl = (idxTanggal >= 0 ? cols[idxTanggal] : '') || (idxWaktu >= 0 ? String(cols[idxWaktu] || '').slice(0, 10) : '');
+        const cleanTgl = String(rawTgl || '').trim();
+        const kategoriVal = (idxKategori >= 0 && cols[idxKategori]) ? String(cols[idxKategori]).trim() : (m > 0 ? 'Pemasukan' : 'Pengeluaran');
+        const uraianVal = (idxUraian >= 0 && cols[idxUraian]) ? String(cols[idxUraian]).trim() : '-';
+
+        if (akun !== '301' && m > 0) {
+          masukRows.push({
+            id: rowId,
+            tanggal: cleanTgl || '-',
+            unit,
+            kategori: kategoriVal,
+            uraian: uraianVal,
+            nominal: m,
+            sumber_kas: sumberRaw || '-'
+          });
+        }
+
         if (unit.toUpperCase() === 'YYS' && akun !== '301' && (m > 0 || k > 0)) {
-          const rawTgl = (idxTanggal >= 0 ? cols[idxTanggal] : '') || (idxWaktu >= 0 ? String(cols[idxWaktu] || '').slice(0, 10) : '');
-          const cleanTgl = String(rawTgl || '').trim();
           const normBulan = normalizeMonthLabel(cleanTgl) || getCurrentMonthLabel();
           const arusRaw = idxArus >= 0 ? String(cols[idxArus] || '').trim().toUpperCase() : '';
           yysRows.push({
-            id: (idxId >= 0 && cols[idxId]) ? String(cols[idxId]).trim() : `YYS-${i}`,
+            id: rowId || `YYS-${i}`,
             tanggal: cleanTgl || '-',
             bulan: normBulan,
             arus_kas: m > 0 && k === 0 ? 'MASUK' : (k > 0 && m === 0 ? 'KELUAR' : (arusRaw || (m >= k ? 'MASUK' : 'KELUAR'))),
             kode_akun: akun,
-            kategori: (idxKategori >= 0 && cols[idxKategori]) ? String(cols[idxKategori]).trim() : (m > 0 ? 'Pemasukan Yayasan' : 'Pengeluaran Yayasan'),
-            uraian: (idxUraian >= 0 && cols[idxUraian]) ? String(cols[idxUraian]).trim() : '-',
+            kategori: kategoriVal || (m > 0 ? 'Pemasukan Yayasan' : 'Pengeluaran Yayasan'),
+            uraian: uraianVal,
             uang_masuk: m,
             uang_keluar: k,
             sumber_kas: sumberRaw || 'Rekening Yayasan',
@@ -2946,10 +2965,33 @@
       db.bukuKas.selisihMutasi301 = mutMasuk - mutKeluar;
       db.bukuKas.lastSynced = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' (' + sourceLabel + ')';
       db.bukuKasYysRows = yysRows;
+
+      // Deteksi otomatis transaksi Uang Masuk baru di 03_Buku_Kas_Utama (bebas spam saat sinkron perdana)
+      const prevSeen = Array.isArray(db.seenBukuKasMasukIds) ? db.seenBukuKasMasukIds : [];
+      const seenSet = new Set(prevSeen);
+      const newMasukRows = prevSeen.length > 0 ? masukRows.filter((r) => !seenSet.has(r.id)) : [];
+      masukRows.forEach((r) => seenSet.add(r.id));
+      db.seenBukuKasMasukIds = Array.from(seenSet).slice(-500);
+
       saveDB();
       syncMonthSelectionAfterCloud();
       pullBukuKasIntoExecutiveInputs();
       renderAll();
+
+      if (newMasukRows.length > 0 && currentUser && currentUser.role === 'kepala_ops' && db.settings.botToken && db.settings.chatId) {
+        const totalBaru = newMasukRows.reduce((s, r) => s + r.nominal, 0);
+        const detailLines = newMasukRows.slice(0, 5).map((r) =>
+          `• [${escapeHtml(r.unit)}] ${escapeHtml(r.tanggal)} — <b>${formatRp(r.nominal)}</b>\n  ${escapeHtml(r.uraian)} (${escapeHtml(r.sumber_kas)})`
+        ).join('\n');
+        const extraNote = newMasukRows.length > 5 ? `\n<i>...dan ${newMasukRows.length - 5} transaksi masuk lainnya.</i>` : '';
+        const tgMsg =
+          `💰 <b>LAPORAN UANG MASUK BARU (BUKU KAS MASTER)</b>\n` +
+          `🏛 Yayasan Bina Insan Al Huda\n` +
+          `${detailLines}${extraNote}\n\n` +
+          `📊 Total Masuk Baru: <b>${formatRp(totalBaru)}</b>\n` +
+          `🏦 Saldo Akhir Konsolidasi: <b>${formatRp(db.bukuKas.saldoAkhirKonsolidasi)}</b>`;
+        dispatchTelegram('UANG_MASUK_BUKU_KAS', tgMsg);
+      }
       return true;
     }
 
@@ -4010,14 +4052,32 @@
         return;
       }
       const item = db.antreanValidasi[idx];
+      const prevStatus = String(item.status_audit || '').trim().toLowerCase();
       item.status_audit = newStatus;
       saveDB();
       renderAntreanValidasi();
-      const nom = item.kas_masuk > 0 ? formatRp(item.kas_masuk) : formatRp(item.kas_keluar);
+      const isMasuk = String(item.arus_kas || '').toUpperCase() === 'MASUK' || (Number(item.kas_masuk) || 0) > 0;
+      const nom = isMasuk ? formatRp(item.kas_masuk) : formatRp(item.kas_keluar);
+
+      const notifyValidatedTg = async (cloudTgStatus) => {
+        if (String(newStatus || '').toLowerCase() !== 'valid' || prevStatus === 'valid') return '';
+        if (/terkirim/i.test(String(cloudTgStatus || ''))) return cloudTgStatus;
+        const icon = isMasuk ? '💰' : '💸';
+        const title = isMasuk ? 'LAPORAN UANG MASUK TERVALIDASI' : 'LAPORAN UANG KELUAR TERVALIDASI';
+        const msg =
+          `${icon} <b>${title}</b>\n` +
+          `🏛 Unit: <b>${escapeHtml(item.kode_unit || 'YYS')}</b> • ${escapeHtml(item.tanggal_struk || '-')}\n` +
+          `🏷 Kategori: ${escapeHtml(item.nama_kategori || '-')}\n` +
+          `📝 Uraian: ${escapeHtml(item.uraian_transaksi || '-')}\n` +
+          `💵 Nominal: <b>${nom}</b> (${escapeHtml(item.sumber_kas || '-')})\n` +
+          `✅ Status: Valid (${escapeHtml(item.id_transaksi || '-')})`;
+        return await dispatchTelegram(isMasuk ? 'UANG_MASUK_VALID' : 'UANG_KELUAR_VALID', msg);
+      };
 
       const webhookUrl = (db.settings && db.settings.antreanWebhookUrl || '').trim();
       if (!webhookUrl) {
-        showToast(`${item.id_transaksi} (${nom}) -> ${newStatus} (tersimpan lokal).`);
+        const tgSt = await notifyValidatedTg('');
+        showToast(`${item.id_transaksi} (${nom}) -> ${newStatus}${tgSt ? ` (${tgSt})` : ' (tersimpan lokal)'}.`);
         return;
       }
 
@@ -4035,10 +4095,12 @@
           })
         });
         const res = await resp.json();
-        if (res && res.ok) showToast(res.message || `${item.id_transaksi} tersimpan di Google Sheets.`);
+        const tgSt = await notifyValidatedTg(res && res.tg_status);
+        if (res && res.ok) showToast(`${res.message || `${item.id_transaksi} tersimpan di Google Sheets.`}${tgSt ? ` (${tgSt})` : ''}`);
         else showToast(`Tersimpan lokal, gagal tulis Sheets: ${(res && res.error) || 'Cek izin Web App.'}`, 'warn');
       } catch (err) {
-        showToast(`${item.id_transaksi} -> ${newStatus} tersimpan lokal.`, 'warn');
+        const tgSt = await notifyValidatedTg('');
+        showToast(`${item.id_transaksi} -> ${newStatus} tersimpan lokal${tgSt ? ` (${tgSt})` : ''}.`, 'warn');
       }
     }
 
@@ -4924,7 +4986,23 @@
         document.getElementById('ycfNominal').value = '';
         document.getElementById('ycfUraian').value = '';
         renderAll();
-        showToast(`${arus === 'MASUK' ? 'Uang Masuk' : 'Uang Keluar'} Yayasan (${formatRp(nominal)}) tersimpan ke laporan ${bulan}.`);
+
+        const yysSummary = getYayasanMonthlyCashflow(bulan);
+        const yysPref = yysSummary.selisihBersih > 0 ? '+' : '';
+        const yysLbl = yysSummary.selisihBersih >= 0 ? 'Surplus' : 'Defisit';
+        const icon = arus === 'MASUK' ? '💰' : '💸';
+        const title = arus === 'MASUK' ? 'LAPORAN UANG MASUK YAYASAN (YYS)' : 'LAPORAN UANG KELUAR YAYASAN (YYS)';
+        const tgMsg =
+          `${icon} <b>${title}</b>\n` +
+          `📅 ${escapeHtml(tanggal)} • Periode <b>${escapeHtml(bulan)}</b>\n` +
+          `🏷 Kategori: ${escapeHtml(kategori)}\n` +
+          `📝 Uraian: ${escapeHtml(uraian)}\n` +
+          `💵 Nominal: <b>${formatRp(nominal)}</b> (${escapeHtml(sumberKas)})\n\n` +
+          `📊 <b>Rekap Kas Yayasan (${escapeHtml(bulan)})</b>:\n` +
+          `• Masuk: ${formatRp(yysSummary.totalMasuk)} | Keluar: ${formatRp(yysSummary.totalKeluar)}\n` +
+          `• Bersih: <b>${yysPref}${formatRp(yysSummary.selisihBersih)} (${yysLbl})</b>`;
+        const tgStatus = await dispatchTelegram(arus === 'MASUK' ? 'UANG_MASUK_YAYASAN' : 'UANG_KELUAR_YAYASAN', tgMsg);
+        showToast(`${arus === 'MASUK' ? 'Uang Masuk' : 'Uang Keluar'} Yayasan (${formatRp(nominal)}) tersimpan! (${tgStatus})`);
       });
 
       // Ketua Yayasan Report Actions (RBAC + Escaped Telegram HTML)
@@ -5049,13 +5127,32 @@
 
       document.getElementById('btnValidateAllPending')?.addEventListener('click', async () => {
         if (!requireRole(['kepala_ops'])) return;
-        let changed = 0;
+        const validatedItems = [];
         (db.antreanValidasi || []).forEach((r) => {
-          if (String(r.status_audit || '').toLowerCase() === 'pending') { r.status_audit = 'Valid'; changed++; }
+          if (String(r.status_audit || '').toLowerCase() === 'pending') {
+            r.status_audit = 'Valid';
+            validatedItems.push(r);
+          }
         });
         saveDB();
         renderAntreanValidasi();
-        if (changed === 0) { showToast('Tidak ada transaksi Pending saat ini.'); return; }
+        if (!validatedItems.length) { showToast('Tidak ada transaksi Pending saat ini.'); return; }
+
+        const totalMasuk = validatedItems.reduce((s, r) => s + (Number(r.kas_masuk) || 0), 0);
+        const totalKeluar = validatedItems.reduce((s, r) => s + (Number(r.kas_keluar) || 0), 0);
+        const lines = validatedItems.slice(0, 5).map((r) => {
+          const isM = (Number(r.kas_masuk) || 0) > 0;
+          return `• [${escapeHtml(r.kode_unit || 'YYS')}] ${isM ? 'MASUK' : 'KELUAR'} <b>${formatRp(isM ? r.kas_masuk : r.kas_keluar)}</b> — ${escapeHtml(r.uraian_transaksi || '-')}`;
+        }).join('\n');
+        const extra = validatedItems.length > 5 ? `\n<i>...dan ${validatedItems.length - 5} transaksi lainnya.</i>` : '';
+        const tgMsg =
+          `✅ <b>VALIDASI MASSAL KAS (${validatedItems.length} TRANSAKSI)</b>\n` +
+          `${lines}${extra}\n\n` +
+          `💰 Total Masuk: <b>${formatRp(totalMasuk)}</b>\n` +
+          `💸 Total Keluar: <b>${formatRp(totalKeluar)}</b>`;
+
+        let sheetOkMsg = '';
+        let cloudSentTg = false;
         const webhookUrl = (db.settings && db.settings.antreanWebhookUrl || '').trim();
         if (webhookUrl) {
           try {
@@ -5065,10 +5162,14 @@
               body: JSON.stringify({ action: 'validate_all_pending', auto_promote: db.settings.autoPromoteValid !== false })
             });
             const res = await resp.json();
-            if (res && res.ok) { showToast(`${res.message} (Tersimpan ke Sheets).`); return; }
+            if (res && res.ok) {
+              sheetOkMsg = `${res.message} (Tersimpan ke Sheets)`;
+              cloudSentTg = /terkirim/i.test(String(res.tg_status || ''));
+            }
           } catch (err) {}
         }
-        showToast(`${changed} transaksi Pending ditandai Valid.`);
+        const tgSt = cloudSentTg ? 'TERKIRIM KE TELEGRAM' : await dispatchTelegram('VALIDASI_KAS_MASSAL', tgMsg);
+        showToast(`${sheetOkMsg || `${validatedItems.length} transaksi Pending ditandai Valid`} (${tgSt}).`);
       });
 
       document.getElementById('btnSaveAntreanWebhook')?.addEventListener('click', () => {

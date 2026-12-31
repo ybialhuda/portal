@@ -456,7 +456,7 @@
           </div>
 
           <!-- KPI CARDS + PINTASAN VALIDASI KAS (OPS & PENGURUS) -->
-          <div class="ops-only grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div id="kpiCardsGrid" class="ops-only grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-1">
               <div class="text-xs font-semibold text-slate-500">Laporan Unit Masuk</div>
               <div id="kpiUnitCount" class="font-display text-2xl font-bold text-emerald-800 tabular-nums">0 / 4 Unit</div>
@@ -472,7 +472,7 @@
               <div id="kpiTotalTunggakan" class="font-display text-2xl font-bold text-amber-700 tabular-nums">Rp 0</div>
               <div class="text-xs text-slate-400">Akumulasi piutang 4 unit</div>
             </div>
-            <button id="btnGoValidasiFromKpi" type="button" class="text-left bg-white hover:border-emerald-400 p-5 rounded-2xl border border-slate-200/90 shadow-xs transition group space-y-1">
+            <button id="btnGoValidasiFromKpi" type="button" class="ops-write-only text-left bg-white hover:border-emerald-400 p-5 rounded-2xl border border-slate-200/90 shadow-xs transition group space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold text-slate-500">Validasi Kas</span>
                 <span class="text-xs font-bold text-emerald-700 group-hover:translate-x-0.5 transition shrink-0">Buka →</span>
@@ -2631,6 +2631,14 @@
       document.querySelectorAll('.ops-write-only').forEach((el) => el.classList.toggle('hidden', !isOps));
       document.querySelectorAll('.unit-only').forEach((el) => el.classList.toggle('hidden', isOpsView));
 
+      const kpiGrid = document.getElementById('kpiCardsGrid');
+      if (kpiGrid) {
+        kpiGrid.classList.toggle('sm:grid-cols-3', isPengurus);
+        kpiGrid.classList.toggle('xl:grid-cols-3', isPengurus);
+        kpiGrid.classList.toggle('sm:grid-cols-2', !isPengurus);
+        kpiGrid.classList.toggle('xl:grid-cols-4', !isPengurus);
+      }
+
       const uSelect = document.getElementById('uName');
       const kbmSel = document.getElementById('kbmUnit');
       if (!isOpsView && currentUser.unit_name && currentUser.unit_name !== 'SEMUA') {
@@ -2751,7 +2759,7 @@
     function switchTab(tabId) {
       const allowedForUnit = ['tab-dashboard', 'tab-portal', 'tab-unit', 'tab-kbm'];
       const allowedForOps = ['tab-dashboard', 'tab-validasi', 'tab-hasil', 'tab-ops', 'tab-ketua', 'tab-settings'];
-      const allowedForPengurus = ['tab-dashboard', 'tab-validasi', 'tab-ketua'];
+      const allowedForPengurus = ['tab-dashboard', 'tab-ketua'];
 
       if (currentUser && currentUser.role === 'kepala_unit' && !allowedForUnit.includes(tabId)) {
         tabId = 'tab-dashboard';
@@ -2760,7 +2768,7 @@
         tabId = 'tab-dashboard';
       } else if (currentUser && currentUser.role === 'pengurus_yayasan' && !allowedForPengurus.includes(tabId)) {
         tabId = 'tab-dashboard';
-        showToast('Mode Baca Saja: Pengurus Yayasan hanya memantau Dasbor, Validasi & Laporan Ketua.', 'warn');
+        showToast('Mode Baca Saja: Pengurus Yayasan hanya memantau Beranda & Laporan Ketua.', 'warn');
       }
 
       activeTabId = tabId;

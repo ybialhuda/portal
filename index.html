@@ -302,7 +302,7 @@
 
         <button type="button" data-tab="tab-ketua" class="nav-tab ops-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
           <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-          <span class="truncate">Laporan Ketua</span>
+          <span class="truncate">Laporan Bulanan</span>
         </button>
 
         <div class="ops-only ops-write-only pt-3 mt-3 border-t border-emerald-900/80">
@@ -415,8 +415,10 @@
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2 text-xs text-emerald-200">
                   <span class="font-semibold">Posisi Kas Konsolidasi</span>
-                  <span class="opacity-40">•</span>
-                  <a href="https://docs.google.com/spreadsheets/d/1LbmMUjjGJy1iTpAHdWX8dBRgRtBnRIBQ8xSaNDWtqDc/edit" target="_blank" rel="noopener noreferrer" class="underline decoration-emerald-400/60 hover:text-white transition">Buku Kas Master ↗</a>
+                  <span id="heroBukuKasLinkWrap" class="ops-write-only inline-flex items-center gap-2">
+                    <span class="opacity-40">•</span>
+                    <a href="https://docs.google.com/spreadsheets/d/1LbmMUjjGJy1iTpAHdWX8dBRgRtBnRIBQ8xSaNDWtqDc/edit" target="_blank" rel="noopener noreferrer" class="underline decoration-emerald-400/60 hover:text-white transition">Buku Kas Master ↗</a>
+                  </span>
                 </div>
                 <div class="flex flex-wrap items-baseline gap-3">
                   <div id="bkSaldoAkhir" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">Rp 14.024.576</div>
@@ -584,7 +586,7 @@
                 <p class="text-xs text-slate-500">Data terfilter otomatis sesuai periode bulan aktif.</p>
               </div>
               <button type="button" id="btnShortcutToKetua" class="self-start sm:self-auto bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-                Susun Laporan Ketua Yayasan →
+                Buka Laporan Bulanan →
               </button>
             </div>
             <div class="overflow-x-auto">
@@ -1733,7 +1735,7 @@
       'tab-unit': { title: 'Lap. Bulanan', sub: 'Formulir bulanan Kepala Unit dengan lampiran otomatis terkompres' },
       'tab-kbm': { title: 'Laporan KBM', sub: 'Input kehadiran harian & foto dokumentasi otomatis terkompres' },
       'tab-ops': { title: 'Kontrol Ops', sub: 'Pencatatan realisasi kontrol Harian, Pekanan, dan Bulanan (3-3-3)' },
-      'tab-ketua': { title: 'Laporan Ketua', sub: 'Kompilasi otomatis siap cetak PDF dan kirim via Telegram' },
+      'tab-ketua': { title: 'Laporan Bulanan', sub: 'Kompilasi otomatis siap cetak PDF dan kirim via Telegram' },
       'tab-settings': { title: 'Pengaturan', sub: 'Kelola tautan, integrasi Google Sheets, Telegram, dan logo yayasan' }
     };
 
@@ -2660,8 +2662,15 @@
         dashBtn.innerHTML = isOps
           ? '<span>Buka Rekap Unit</span><span>→</span>'
           : isPengurus
-            ? '<span>Buka Laporan Ketua</span><span>→</span>'
+            ? '<span>Buka Laporan Bulanan</span><span>→</span>'
             : '<span>Buka Portal Link</span><span>→</span>';
+      }
+
+      const yysDashBtn = document.getElementById('btnGoYysReportFromDash');
+      if (yysDashBtn) {
+        yysDashBtn.innerHTML = isPengurus
+          ? '<span>Lihat Rincian Kas Yayasan →</span>'
+          : '<span>Rincian &amp; Input Kas Yayasan →</span>';
       }
 
       switchTab('tab-dashboard');
@@ -2768,7 +2777,7 @@
         tabId = 'tab-dashboard';
       } else if (currentUser && currentUser.role === 'pengurus_yayasan' && !allowedForPengurus.includes(tabId)) {
         tabId = 'tab-dashboard';
-        showToast('Mode Baca Saja: Pengurus Yayasan hanya memantau Beranda & Laporan Ketua.', 'warn');
+        showToast('Mode Baca Saja: Pengurus Yayasan hanya memantau Beranda & Laporan Bulanan.', 'warn');
       }
 
       activeTabId = tabId;
